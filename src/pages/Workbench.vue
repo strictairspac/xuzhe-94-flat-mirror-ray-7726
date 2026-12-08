@@ -10,7 +10,7 @@ import SectionHead from '../components/SectionHead.vue'
 
 const app = useWorkspace()
 const scenarioIndex = ref(0)
-const values = ref({ ...scenarios[0].values })
+const values = ref<Record<string, string | number>>({ ...scenarios[0].values })
 const excluded = ref<string[]>([])
 const error = ref('')
 const run = computed(() => app.state.runs[0])

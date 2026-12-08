@@ -44,14 +44,35 @@ export function createWorkspace() {
       if (!items.length) return '请至少选择一条记录。'
       const error = validateFields(controls, parameters)
       if (error) return error
+      let result
+      try {
+        result = evaluate(items, parameters)
+      } catch {
+        // 演算本身失败：不动既有快照，保留旧版布置
+        return '演算未完成，请检查当前输入和参数。'
+      }
+      // 换轨失败：设置无效、没有可计算射线或没有任何光路入靶时，不生成新演算，保留上一版布置。
+      // 注意“部分光路未入靶”属有意的读数档练习，仍允许保存。
+      if (['invalid', 'no-valid', 'no-hit'].includes(result.outcome)) {
+        return '本次试摆没有光路入靶，保留上一版布置，未生成新演算。'
+      }
+      const inputs = items.map(item => item.name + ' · ' + item.id)
+      // 同批重跑幂等：同方案、同参数、同输入已存在时直接复用，不新增布置。
+      const repeated = current.runs.some(run =>
+        run.scenario === scenario &&
+        run.inputs.length === inputs.length &&
+        run.inputs.every((entry, index) => entry === inputs[index]) &&
+        Object.keys(run.parameters).length === Object.keys(parameters).length &&
+        Object.entries(run.parameters).every(([key, value]) => parameters[key] === value))
+      if (repeated) return ''
       try {
         const run: Snapshot = {
           id: crypto.randomUUID(),
           at: new Date().toISOString(),
           scenario,
           parameters: { ...parameters },
-          inputs: items.map(item => item.name + ' · ' + item.id),
-          result: evaluate(items, parameters),
+          inputs,
+          result,
         }
         return commit({ ...current, runs: [run, ...current.runs] })
       } catch {

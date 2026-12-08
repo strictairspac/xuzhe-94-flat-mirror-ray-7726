@@ -10,7 +10,8 @@ export type PlotBlock = { x: number; y: number; width: number; height: number; l
 export type PlotPath = { points: [number, number][]; tone?: Tone; color?: string; filled?: boolean }
 export type PlotLayout = { width: number; height: number; blocks?: PlotBlock[]; paths?: PlotPath[] }
 export type Plot = { title: string; unit: string; marks: Mark[]; variant: 'bars' | 'line' | 'range' | 'matrix' | 'stack'; layout?: PlotLayout }
-export type Result = { headline: string; summary: string; metrics: Metric[]; findings: Finding[]; plot: Plot }
+export type ResultOutcome = 'invalid' | 'no-valid' | 'no-hit' | 'partial' | 'needs-data' | 'all-hit'
+export type Result = { outcome: ResultOutcome; headline: string; summary: string; metrics: Metric[]; findings: Finding[]; plot: Plot }
 export type Parameters = Record<string, InputValue>
 
 export type Role = 'operator' | 'reviewer' | 'reader'
